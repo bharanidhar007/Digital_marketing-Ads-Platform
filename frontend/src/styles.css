@@ -1,0 +1,6 @@
+body{font-family:Inter, Arial, sans-serif;margin:0;padding:0;color:#111}
+.container{max-width:960px;margin:0 auto;padding:16px}
+nav{background:#0b5; padding:10px}
+nav a{color:#012;padding:6px 10px;text-decoration:none}
+.card{border:1px solid #e6e6e6;padding:12px;border-radius:8px;margin:8px 0}
+@media (max-width:600px){ .container{padding:8px} nav{font-size:14px} }

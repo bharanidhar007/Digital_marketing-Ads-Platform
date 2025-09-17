@@ -1,0 +1,46 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: classifieds
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: securepassword
+    volumes:
+      - db_data:/var/lib/postgresql/data
+  redis:
+    image: redis:7
+  web:
+    build: ./backend
+    command: /bin/sh -c "/app/docker-entrypoint-prod.sh"
+    volumes:
+      - ./backend:/app
+    env_file: .env
+    depends_on:
+      - postgres
+      - redis
+  daphne:
+    image: daphne:latest
+    command: daphne -b 0.0.0.0 -p 8000 project.asgi:application
+    depends_on:
+      - web
+      - redis
+  celery:
+    build: ./backend
+    command: celery -A project worker -l info
+    depends_on:
+      - redis
+      - postgres
+  nginx:
+    image: nginx:stable
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./backend/staticfiles:/srv/classifieds/staticfiles:ro
+      - ./backend/media:/srv/classifieds/media:ro
+    depends_on:
+      - daphne
+volumes:
+  db_data:
